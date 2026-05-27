@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build-financial-service:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build financial-service Docker image
+        run: docker build -t financial-service ./microservices/financial-service
+
+  build-audit-service:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build audit-service Docker image
+        run: docker build -t audit-service ./microservices/audit-service
+
+  build-user-service:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build user-service Docker image
+        run: docker build -t user-service ./microservices/user-service

@@ -1,0 +1,72 @@
+# Wallet-P2P — Reglas del Proyecto
+
+## Estructura (NO modificar)
+
+- `nginx/` — API Gateway (equivalente a /gateway del plan)
+- `microservices/financial-service/` — finance-svc (transferencias)
+- `microservices/audit-service/` — audit-svc (historial async)
+- `microservices/user-service/` — user-svc (consulta saldo)
+- `prometheus/` — Configuración de scraping
+- `grafana/provisioning/` — Datasources de Grafana
+- `stress_test/` — Script k6
+- `docs/` — Documentos de referencia del proyecto
+
+No renombrar carpetas, no eliminar archivos existentes, no convertir en monolito, no agregar Kubernetes.
+
+## Stack obligatorio
+
+- Python 3.11 + FastAPI en los 3 microservicios
+- PostgreSQL 15, Redis 7, RabbitMQ, NGINX, Docker Compose
+- Prometheus + Grafana + k6 + GitHub Actions
+
+## Reglas de código
+
+### Financiero
+- Usar `NUMERIC(18,6)` en PostgreSQL y `Decimal` en Python. Nunca FLOAT.
+- Transferencias atómicas: débito + crédito en una sola transacción SQL.
+- Bloquear solo la cuenta emisora: `SELECT ... FOR UPDATE NOWAIT`.
+- Idempotencia: header `X-Idempotency-Key` obligatorio, `SET key NX EX 300` en Redis.
+- Invalidar `balance:{sender_id}` y `balance:{receiver_id}` en Redis tras transferencia exitosa.
+- Publicar evento a RabbitMQ; NO insertar en `transactions` desde financial-service.
+
+### Audit
+- Consumer con ack manual SOLO después de INSERT exitoso en PostgreSQL.
+- Cola: `audit.queue`, exchange: `transactions.approved`.
+
+### User
+- Caché Redis TTL 30s para saldos (`balance:{account_id}`).
+- Cache-aside: Redis → PostgreSQL en miss.
+
+### NGINX
+- Upstream con 2 réplicas de financial-service (`least_conn`).
+- `proxy_next_upstream error timeout;` para failover.
+
+## Endpoints
+
+- `POST /api/v1/transfer/` → financial-service (via NGINX)
+- `GET /api/v1/users/balance/{id}` → user-service (via NGINX)
+- `GET /health` en cada microservicio
+- `GET /metrics` en financial-service y user-service
+
+## Errores HTTP esperados
+
+- 400: falta X-Idempotency-Key
+- 404: cuenta no encontrada
+- 409: request duplicada o lock NOWAIT
+- 422: saldo insuficiente
+
+## Simplicidad
+
+- Código claro y defendible para proyecto universitario.
+- No sobreingenierizar: sin abstracciones innecesarias, sin frameworks extra.
+- Reutilizar patrones existentes en el repo antes de crear nuevos.
+
+## Docker Compose
+
+- Un solo `docker compose up --build` levanta todo.
+- 2 instancias: `financial-service-1` y `financial-service-2`.
+
+## Documentación
+
+- Mantener `.especificacion.md` actualizado con arquitectura, endpoints y pruebas.
+- Referencia funcional en `docs/WalletP2P_Plan_Ejecucion.pdf` y `docs/Proyecto final.pdf`.
