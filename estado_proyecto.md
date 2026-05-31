@@ -221,29 +221,16 @@ La versión con `grep DeadlockDetectedError` en el Dockerfile (para fallar el bu
 
 ## 6. Próximos pasos (roadmap para la próxima sesión)
 
-### Prioridad 1 — Estabilizar financial-service (obligatorio antes de defensa)
+### Prioridad 1 — Estabilizar financial-service ✅ (Fase 1 completada)
 
-1. **Re-aplicar y commitear** el fix definitivo en `transfer.py`:
-   - Bloqueo ordenado: `sorted({sender_id, receiver_id})` + `FOR UPDATE NOWAIT`
-   - `except (DeadlockDetectedError, LockNotAvailableError)` → HTTP 409
-   - `except PostgresError` con sqlstate `40P01`/`55P03` → 409
-   - `logger.exception` solo para errores no controlados
-   - Constante `TRANSFER_HANDLER_VERSION = "deadlock-safe-v2"`
+- Fix `deadlock-safe-v2` en `transfer.py` + verificación en Dockerfile
+- `/health` expone `transfer_handler`
 
-2. **Re-aplicar** handler global en `main.py` + `/health` con campo `transfer_handler`
+### Prioridad 2 — NGINX y readiness ✅ (Fase 2 completada)
 
-3. **Agregar verificación en Dockerfile:**
-   ```dockerfile
-   RUN grep -q "DeadlockDetectedError" /app/app/routers/transfer.py
-   ```
-
-4. Rebuild forzado: `docker compose build --no-cache financial-service-1 financial-service-2`
-
-### Prioridad 2 — NGINX y readiness
-
-5. Restaurar `resolver 127.0.0.11` + `zone`/`resolve` en `nginx/nginx.conf`
-6. Agregar healthchecks a `financial-service-1/2` y `user-service` en `docker-compose.yml`
-7. NGINX `depends_on` con `condition: service_healthy`
+- `nginx/nginx.conf`: `resolver 127.0.0.11`, upstreams con `zone` + `resolve`, timeouts y `proxy_next_upstream`
+- `docker-compose.yml`: healthchecks HTTP en financial-service-1/2 y user-service; RabbitMQ verifica puerto 5672; NGINX espera servicios healthy
+- `financial-service/main.py`: reintentos de startup RabbitMQ (15 intentos, 2s entre intentos)
 
 ### Prioridad 3 — Entrega universitaria
 

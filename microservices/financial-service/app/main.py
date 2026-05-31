@@ -1,5 +1,5 @@
+import asyncio
 import logging
-import os
 
 from fastapi import FastAPI
 from prometheus_fastapi_instrumentator import Instrumentator
@@ -16,12 +16,32 @@ Instrumentator().instrument(app).expose(app)
 
 app.include_router(transfer.router)
 
+RABBITMQ_STARTUP_ATTEMPTS = 15
+RABBITMQ_STARTUP_DELAY_SECONDS = 2
+
 
 @app.on_event("startup")
 async def startup() -> None:
     await connect()
     await transfer.init_redis()
-    await transfer.init_rabbitmq()
+
+    last_error: Exception | None = None
+    for attempt in range(1, RABBITMQ_STARTUP_ATTEMPTS + 1):
+        try:
+            await transfer.init_rabbitmq()
+            break
+        except RuntimeError as exc:
+            last_error = exc
+            logger.warning(
+                "RabbitMQ startup not ready (attempt %s/%s), retrying in %ss",
+                attempt,
+                RABBITMQ_STARTUP_ATTEMPTS,
+                RABBITMQ_STARTUP_DELAY_SECONDS,
+            )
+            await asyncio.sleep(RABBITMQ_STARTUP_DELAY_SECONDS)
+    else:
+        raise RuntimeError("Could not connect to RabbitMQ during startup") from last_error
+
     async with get_pool().acquire() as conn:
         await conn.fetchval("SELECT 1")
     logger.info("Financial service started")
