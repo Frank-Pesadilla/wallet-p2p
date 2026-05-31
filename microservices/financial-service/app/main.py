@@ -38,4 +38,9 @@ async def shutdown() -> None:
 async def health() -> dict[str, str]:
     async with get_pool().acquire() as conn:
         await conn.fetchval("SELECT 1")
-    return {"status": "ok", "service": "financial-service", "db": "connected"}
+    return {
+        "status": "ok",
+        "service": "financial-service",
+        "db": "connected",
+        "transfer_handler": transfer.TRANSFER_HANDLER_VERSION,
+    }

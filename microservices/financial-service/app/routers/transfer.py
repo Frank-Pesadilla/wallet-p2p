@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 
 import aio_pika
-from asyncpg.exceptions import LockNotAvailableError
+from asyncpg.exceptions import DeadlockDetectedError, LockNotAvailableError, PostgresError
 from fastapi import APIRouter, Header, HTTPException
 from redis.asyncio import Redis
 
@@ -17,6 +17,9 @@ from app.models import TransferRequest, TransferResponse
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/v1", tags=["transfer"])
+
+TRANSFER_HANDLER_VERSION = "deadlock-safe-v2"
+CONCURRENCY_CONFLICT_DETAIL = "Account locked or deadlock detected, retry later"
 
 redis_client: Redis | None = None
 rabbit_connection: aio_pika.RobustConnection | None = None
@@ -63,42 +66,52 @@ async def transfer_funds(
     try:
         async with pool.acquire() as conn:
             async with conn.transaction():
-                sender = await conn.fetchrow(
+                sender_id = payload.sender_id
+                receiver_id = payload.receiver_id
+                account_ids = sorted([sender_id, receiver_id])
+
+                rows = await conn.fetch(
                     """
                     SELECT id, balance
                     FROM accounts
-                    WHERE id = $1
+                    WHERE id = ANY($1::int[])
+                    ORDER BY id ASC
                     FOR UPDATE NOWAIT
                     """,
-                    payload.sender_id,
+                    account_ids,
                 )
-                if sender is None:
-                    raise HTTPException(status_code=404, detail="Sender account not found")
+                accounts = {row["id"]: row for row in rows}
 
-                receiver = await conn.fetchrow(
-                    "SELECT id FROM accounts WHERE id = $1",
-                    payload.receiver_id,
-                )
-                if receiver is None:
+                if sender_id not in accounts:
+                    raise HTTPException(status_code=404, detail="Sender account not found")
+                if receiver_id not in accounts:
                     raise HTTPException(status_code=404, detail="Receiver account not found")
 
-                sender_balance: Decimal = sender["balance"]
+                sender_balance: Decimal = accounts[sender_id]["balance"]
                 if sender_balance < payload.amount:
                     raise HTTPException(status_code=422, detail="Insufficient balance")
 
                 await conn.execute(
                     "UPDATE accounts SET balance = balance - $1 WHERE id = $2",
                     payload.amount,
-                    payload.sender_id,
+                    sender_id,
                 )
                 await conn.execute(
                     "UPDATE accounts SET balance = balance + $1 WHERE id = $2",
                     payload.amount,
-                    payload.receiver_id,
+                    receiver_id,
                 )
     except LockNotAvailableError:
         await redis.delete(idempotency_redis_key)
-        raise HTTPException(status_code=409, detail="Account locked, retry later")
+        raise HTTPException(status_code=409, detail=CONCURRENCY_CONFLICT_DETAIL)
+    except DeadlockDetectedError:
+        await redis.delete(idempotency_redis_key)
+        raise HTTPException(status_code=409, detail=CONCURRENCY_CONFLICT_DETAIL)
+    except PostgresError as exc:
+        if exc.sqlstate in ("40P01", "55P03"):
+            await redis.delete(idempotency_redis_key)
+            raise HTTPException(status_code=409, detail=CONCURRENCY_CONFLICT_DETAIL)
+        raise
     except HTTPException:
         await redis.delete(idempotency_redis_key)
         raise
