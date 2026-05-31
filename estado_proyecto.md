@@ -3,6 +3,8 @@
 **Fecha de actualización:** 30 de mayo de 2026  
 **Repositorio:** `c:\Users\franc\wallet-p2p`  
 **Rama oficial:** `main`  
+**Estado del proyecto:** ✅ **Entrega técnica completada** (Fases 1–5)
+
 **Commits de referencia:**
 
 | Commit | Descripción |
@@ -10,8 +12,10 @@
 | `26985d6` | Fase 1 — Fix deadlocks y concurrencia (`deadlock-safe-v2`) |
 | `1a05340` | Fase 2 — NGINX readiness, healthchecks, RabbitMQ startup retry |
 | `de9106c` | Fase 3 — Documentación CI/demo y comandos de validación |
+| `59f569c` | Fase 3 — Actualización estado_proyecto |
+| *(pendiente)* | Fase 6 — Reporte final y evidencias (este commit) |
 
-**CI/CD:** GitHub Actions workflow **CI** en verde para `1a05340` (run #2) y `de9106c` (run #3).
+**CI/CD:** GitHub Actions workflow **CI** en verde sobre rama `main` (runs #2–#4 verificados).
 
 ---
 
@@ -19,15 +23,7 @@
 
 ### Objetivo del proyecto
 
-Wallet-P2P es una **billetera digital distribuida** para transferencias P2P entre cuentas, desarrollada como proyecto universitario. Debe demostrar:
-
-- Microservicios independientes (no monolito)
-- Consistencia financiera (ACID, idempotencia, bloqueos SQL)
-- Alta disponibilidad (2 réplicas de `financial-service` + NGINX)
-- Desacoplamiento asíncrono (RabbitMQ → audit)
-- Observabilidad (Prometheus + Grafana)
-- Prueba de estrés (k6, perfil `final` ~50.000 requests)
-- CI/CD (GitHub Actions sobre rama `main`)
+Wallet-P2P es una **billetera digital distribuida** para transferencias P2P entre cuentas, desarrollada como proyecto universitario.
 
 ### Diagrama lógico
 
@@ -55,110 +51,106 @@ Wallet-P2P es una **billetera digital distribuida** para transferencias P2P entr
 
 ### Fase 1 — Concurrencia financiera ✅ (`26985d6`)
 
-- Bloqueo pesimista ordenado: `sorted({sender_id, receiver_id})` + `FOR UPDATE NOWAIT`
-- Captura de `DeadlockDetectedError`, `LockNotAvailableError`, `PostgresError` (sqlstate `40P01`/`55P03`) → HTTP 409
-- Constante `TRANSFER_HANDLER_VERSION = "deadlock-safe-v2"`
-- Verificación de build en Dockerfile (`grep DeadlockDetectedError` + `deadlock-safe-v2`)
-- `/health` expone `transfer_handler`
-
-**Validado:** k6 reduced y medium con `server_errors: 0.00%`; SUM(balance) constante.
+- Bloqueo pesimista ordenado + `FOR UPDATE NOWAIT`
+- `DeadlockDetectedError` / `LockNotAvailableError` / sqlstate `40P01`/`55P03` → HTTP 409
+- `TRANSFER_HANDLER_VERSION = "deadlock-safe-v2"`
 
 ### Fase 2 — NGINX readiness e infraestructura ✅ (`1a05340`)
 
-- `nginx/nginx.conf`: `resolver 127.0.0.11`, upstreams con `zone` + `resolve`, timeouts, `proxy_next_upstream`
-- `docker-compose.yml`: healthchecks HTTP en financial-service-1/2 y user-service; RabbitMQ verifica puerto 5672; NGINX espera servicios healthy
-- `financial-service/main.py`: reintentos de startup RabbitMQ (15 intentos, 2s entre intentos)
+- DNS dinámico Docker, healthchecks, RabbitMQ puerto 5672, reintentos startup
+- Sin Exit 3 al arrancar; sin 502 en pruebas estables
 
-**Validado:** `docker compose up --build -d` sin Exit 3 en financial-services; reinicio de contenedores sin 502; k6 medium 0.00% server_errors.
+### Fase 3 — Documentación y CI/demo ✅ (`de9106c`, `59f569c`)
 
-### Fase 3 — Documentación y CI/demo ✅ (`de9106c`)
+- README, CHECKLIST_DEMO, COMANDOS_VALIDACION
+- GitHub Actions en verde sobre `main`
 
-- `README.md` — quickstart y referencia del proyecto
-- `docs/CHECKLIST_DEMO.md` — guía paso a paso para defensa
-- `docs/COMANDOS_VALIDACION.md` — comandos copy/paste
-- `estado_proyecto.md` — alineado con rama `main` y estado real
-- `.github/workflows/main.yml` — ya configurado sobre `main` (sin cambios necesarios)
+### Fase 4 — Prueba de carga final ✅
+
+**Comando:** `k6 run -e TEST_PROFILE=final stress_test/stress_test.js`
+
+| Métrica | Resultado |
+|---------|-----------|
+| http_reqs | **68.766** |
+| checks_succeeded | **100,00%** (0 failed) |
+| server_errors | **0,00%** (0 de 68.766) |
+| http_req_failed | 0,00% |
+| avg duration | 248,5 ms |
+| p95 | 685,09 ms |
+| max | 2,56 s |
+| VUs max | 300 |
+| duration | 2m 30s |
+| SUM(balance) antes | 1750.000000 |
+| SUM(balance) después | 1750.000000 |
+
+### Fase 5 — Prueba de caos ✅
+
+**Procedimiento:** k6 final + `docker stop wallet-financial-service-1` + `docker start wallet-financial-service-1`
+
+| Métrica | Resultado |
+|---------|-----------|
+| http_reqs | **45.191** |
+| checks_succeeded | 99,99% (2 checks failed) |
+| server_errors | **0,00%** (1 de 45.191) |
+| http_req_failed | 0,00% |
+| p95 | 1,23 s |
+| financial-service-1 post-recuperación | Up (healthy) |
+| financial-service-2 durante caos | Up (healthy) |
+| SUM(balance) antes | 1750.000000 |
+| SUM(balance) después | 1750.000000 |
+
+**Interpretación:** 1 request fallida transitoria durante caída de réplica; sin corrupción de datos; sistema recuperado.
 
 ---
 
-## 3. Stack tecnológico
+## 3. Documentación de entrega
 
-| Componente | Versión / imagen | Uso |
-|------------|------------------|-----|
-| Python | 3.11-slim | Runtime de microservicios |
-| FastAPI | 0.115.6 | API REST |
-| PostgreSQL | 15-alpine | Cuentas y transacciones |
-| Redis | 7-alpine | Idempotencia + caché saldo |
-| RabbitMQ | 3-management-alpine | Eventos → audit-service |
-| NGINX | alpine | Gateway puerto 80 |
-| Prometheus | latest | `:9090` |
-| Grafana | latest | `:3000` (admin/admin) |
-| k6 | v2.0.0 (local) | Pruebas de carga |
+| Documento | Contenido |
+|-----------|-----------|
+| `docs/REPORTE_FINAL.md` | Reporte técnico completo para defensa |
+| `docs/EVIDENCIAS.md` | Checklist de capturas y métricas de referencia |
+| `docs/CHECKLIST_DEMO.md` | Guía paso a paso demo en vivo |
+| `docs/COMANDOS_VALIDACION.md` | Comandos copy/paste |
+| `README.md` | Quickstart del proyecto |
 
 ---
 
 ## 4. CI/CD
 
 - Workflow: `.github/workflows/main.yml`
-- Trigger: push y pull_request hacia rama **`main`**
-- Jobs: build Docker de `financial-service`, `user-service` y `audit-service`
-- Estado verificado: **CI #2 en verde** para `1a05340`, **CI #3 en verde** para `de9106c`
+- Trigger: push y pull_request hacia **`main`**
+- Jobs: build Docker de los 3 microservicios
 
 ---
 
-## 5. Estado de pruebas k6
+## 5. Pendientes post-entrega
 
-| Perfil | Comando | Estado |
-|--------|---------|--------|
-| reduced | `k6 run -e TEST_PROFILE=reduced stress_test/stress_test.js` | ✅ Validado post-Fase 1/2 (`server_errors: 0.00%`) |
-| medium | `k6 run -e TEST_PROFILE=medium stress_test/stress_test.js` | ✅ Validado post-Fase 2 (`server_errors: 0.00%`) |
-| final | `k6 run -e TEST_PROFILE=final stress_test/stress_test.js` | ⏳ Pendiente re-validación en esta versión (Fase 4/5) |
-
-> **Nota histórica:** En sesiones anteriores se ejecutó k6 final con ~57k requests y thresholds OK. Ese resultado no se re-validó automáticamente tras los commits `26985d6` y `1a05340`. Debe ejecutarse antes de la defensa.
-
----
-
-## 6. Próximos pasos (roadmap)
-
-### Fase 4 — Prueba final y entrega
-
-1. Ejecutar k6 final y documentar resultados
-2. Prueba de caos: k6 final + `docker stop wallet-financial-service-1` a mitad
-3. Capturas Grafana/Prometheus
-4. Verificar integridad post-caos: `SELECT SUM(balance) FROM accounts;`
-5. Completar reporte PDF en `/docs`
-6. Tag `v1.0.0-final` si lo exige la rúbrica
-
-### Fase 5 — Mejoras opcionales
-
-- Importar dashboard Grafana FastAPI (ID 14514)
-- Añadir `.gitignore` (`__pycache__`, `.env`, `*.pyc`)
-- Despliegue en VM/cloud (mejora futura; actualmente solo Docker Compose local)
+| Item | Prioridad | Notas |
+|------|-----------|-------|
+| Empaquetado PDF/carpeta de capturas | Según rúbrica | Ver `docs/EVIDENCIAS.md` checklist |
+| Tag `v1.0.0-final` | Opcional | Si lo exige el curso |
+| Despliegue VM/cloud | Mejora futura | Actualmente solo Docker Compose local |
+| Backups automáticos PostgreSQL | Mejora futura | No implementado |
+| Dashboard Grafana FastAPI (ID 14514) | Opcional | |
 
 ---
 
 ## Comandos de verificación rápida
 
-Ver `docs/COMANDOS_VALIDACION.md` para la lista completa.
-
 ```powershell
 docker compose up --build -d
 docker compose ps
 curl http://localhost/health
-curl http://localhost/api/v1/users/balance/1
 k6 run -e TEST_PROFILE=reduced stress_test/stress_test.js
 docker exec wallet-postgres psql -U wallet -d wallet -c "SELECT SUM(balance) FROM accounts;"
 ```
 
-> No usar `docker compose down -v` en demo normal — elimina volúmenes y datos.
+> No usar `docker compose down -v` en demo normal.
 
 ---
 
-## Nota para el próximo Agente
+## Nota para el evaluador
 
-- Rama oficial: **`main`** (no `master`)
-- Fix `deadlock-safe-v2` está commiteado en `26985d6`
-- Infraestructura readiness commiteada en `1a05340`
-- CI verde en GitHub Actions para `1a05340`
-- k6 **final** pendiente de re-validación documentada
-- Documentación de referencia: `README.md`, `docs/CHECKLIST_DEMO.md`, `.especificacion.md`
+- Despliegue: **local Docker Compose** (requiere máquina encendida con Docker Desktop).
+- HTTP **409** en transferencias = conflicto de concurrencia **controlado**, no error del sistema.
+- Reporte completo: **`docs/REPORTE_FINAL.md`**

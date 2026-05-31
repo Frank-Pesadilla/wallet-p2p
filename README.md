@@ -87,7 +87,7 @@ k6 run -e TEST_PROFILE=final stress_test/stress_test.js
 |--------|-------------|
 | `reduced` | 50 iteraciones, 10 VUs — verificación rápida |
 | `medium` | 1000 iteraciones, 50 VUs — carga moderada |
-| `final` | Ramp-up a 300 VUs — prueba de estrés (~50k requests) |
+| `final` | Ramp-up a 300 VUs — prueba de estrés (68.766 requests validados en Fase 4) |
 
 ## Cómo validar integridad financiera
 
@@ -112,6 +112,8 @@ GitHub Actions (`.github/workflows/main.yml`) construye las imágenes Docker de 
 
 ## Documentación adicional
 
+- `docs/REPORTE_FINAL.md` — reporte técnico de entrega (Fases 1–5, métricas, conclusiones)
+- `docs/EVIDENCIAS.md` — checklist de capturas para la defensa
 - `estado_proyecto.md` — informe de traspaso y roadmap
 - `docs/CHECKLIST_DEMO.md` — guía paso a paso para la defensa
 - `docs/COMANDOS_VALIDACION.md` — comandos copy/paste para validación
@@ -119,4 +121,4 @@ GitHub Actions (`.github/workflows/main.yml`) construye las imágenes Docker de 
 
 ## Despliegue actual y mejoras futuras
 
-El despliegue actual es **local con Docker Compose** en la máquina del desarrollador. Una mejora futura razonable sería desplegar el mismo stack en una VM o servicio cloud (por ejemplo, una instancia con Docker Compose o contenedores gestionados), sin cambiar la arquitectura de microservicios.
+El despliegue actual es **local con Docker Compose** en la máquina del desarrollador. Una mejora futura razonable sería desplegar el mismo stack en una VM o servicio cloud, junto con backups automáticos de PostgreSQL, sin cambiar la arquitectura de microservicios.
