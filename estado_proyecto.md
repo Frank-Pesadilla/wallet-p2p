@@ -9,9 +9,9 @@
 |--------|-------------|
 | `26985d6` | Fase 1 — Fix deadlocks y concurrencia (`deadlock-safe-v2`) |
 | `1a05340` | Fase 2 — NGINX readiness, healthchecks, RabbitMQ startup retry |
-| *(pendiente)* | Fase 3 — Documentación CI/demo y comandos de validación |
+| `de9106c` | Fase 3 — Documentación CI/demo y comandos de validación |
 
-**CI/CD:** GitHub Actions workflow **CI** en verde para `1a05340` (run #2).
+**CI/CD:** GitHub Actions workflow **CI** en verde para `1a05340` (run #2) y `de9106c` (run #3).
 
 ---
 
@@ -71,7 +71,7 @@ Wallet-P2P es una **billetera digital distribuida** para transferencias P2P entr
 
 **Validado:** `docker compose up --build -d` sin Exit 3 en financial-services; reinicio de contenedores sin 502; k6 medium 0.00% server_errors.
 
-### Fase 3 — Documentación y CI/demo ✅ (en curso)
+### Fase 3 — Documentación y CI/demo ✅ (`de9106c`)
 
 - `README.md` — quickstart y referencia del proyecto
 - `docs/CHECKLIST_DEMO.md` — guía paso a paso para defensa
@@ -102,7 +102,7 @@ Wallet-P2P es una **billetera digital distribuida** para transferencias P2P entr
 - Workflow: `.github/workflows/main.yml`
 - Trigger: push y pull_request hacia rama **`main`**
 - Jobs: build Docker de `financial-service`, `user-service` y `audit-service`
-- Estado verificado: **CI #2 en verde** para commit `1a05340`
+- Estado verificado: **CI #2 en verde** para `1a05340`, **CI #3 en verde** para `de9106c`
 
 ---
 
