@@ -1,0 +1,3 @@
+# Respaldos manuales de PostgreSQL (no versionar dumps reales)
+backups/*.sql
+backups/*.dump
