@@ -1,25 +1,38 @@
-# ENTREGA FINAL — Wallet-P2P
+# Documentación técnica final del proyecto: Wallet-P2P
 
-**Documento técnico para defensa universitaria y conversión a PDF**
+**Billetera digital distribuida basada en microservicios**
+
+*Documento para defensa universitaria y conversión a PDF*
 
 ---
 
 ## 1. Portada
 
+**Universidad Mariano Gálvez de Guatemala**  
+Facultad de Ingeniería en Sistemas de Información  
+Centro Universitario de Huehuetenango
+
+---
+
+### Título del documento
+
+**Documentación técnica final del proyecto: Wallet-P2P**
+
+*Billetera digital distribuida basada en microservicios*
+
+---
+
 | Campo | Valor |
 |-------|--------|
-| **Nombre del proyecto** | Wallet-P2P |
-| **Propuesta asignada** | Billetera digital distribuida basada en microservicios |
-| **Integrantes** | _[Completar: Nombre Apellido 1]_ / _[Completar: Nombre Apellido 2]_ / _[Completar si aplica]_ |
-| **Curso** | _[Completar]_ |
-| **Sección** | _[Completar]_ |
-| **Docente** | _[Completar]_ |
-| **Fecha de entrega** | _[Completar: DD/MM/AAAA]_ |
+| **Proyecto** | Wallet-P2P |
+| **Curso** | Base de Datos II |
+| **Docente** | Ing. Kelvin Castillo |
+| **Autor** | Francisco Estuardo Franco Velásquez |
+| **Carné** | 4490-23-21356 |
 | **Repositorio** | https://github.com/Frank-Pesadilla/wallet-p2p.git |
-| **Rama de mejora (defensa)** | `mejora-defensa-final` |
-| **Tag base estable** | `v1.0.0-final` |
-
-**Autor principal del repositorio:** Francisco Pesadilla / Frank-Pesadilla
+| **Rama oficial** | `main` |
+| **Tag final** | `v1.1.0-final` |
+| **Fecha de entrega** | 02/06/2026 |
 
 ---
 
@@ -42,6 +55,8 @@
 15. [Dificultades encontradas](#15-dificultades-encontradas)  
 16. [Conclusiones](#16-conclusiones)  
 17. [Anexos](#17-anexos)  
+    - 17.1 [Evidencias obligatorias (mínimas)](#171-evidencias-obligatorias-mínimas)  
+    - 17.2 [Evidencias opcionales (observabilidad)](#172-evidencias-opcionales-observabilidad)  
 
 ---
 
@@ -51,7 +66,7 @@
 
 El sistema se despliega localmente con **Docker Compose**: un API Gateway **NGINX** expone los endpoints HTTP; dos réplicas de **financial-service** procesan transferencias; **user-service** consulta saldos con caché en **Redis**; **audit-service** persiste el historial consumiendo eventos de **RabbitMQ**; **PostgreSQL** almacena cuentas y transacciones; **Prometheus** y **Grafana** permiten monitoreo.
 
-En la rama **`mejora-defensa-final`** se incorporaron mejoras documentadas para la defensa: **backup y restore manual** de PostgreSQL, **frontend** React + Vite, **documentación de despliegue** en VM externa (Oracle Cloud como referencia), y **diagramas técnicos** en `docs/DIAGRAMAS.md`.
+En la rama oficial **`main`** (tag **`v1.1.0-final`**) se integran las capacidades documentadas para la entrega: **backup y restore manual** de PostgreSQL (`scripts/backup_db.ps1`, `scripts/restore_db.ps1`), **frontend** React + Vite, **documentación de despliegue** en VM externa (Oracle Cloud como referencia en `deployment/oracle-vm/`), y **diagramas técnicos** en `docs/DIAGRAMAS.md`.
 
 **Alcance general de este documento:** describir la solución implementada y validada, sus limitaciones honestas y las evidencias disponibles, sin atribuir capacidades no presentes en el código (Kubernetes, backup automático, alta disponibilidad total).
 
@@ -412,7 +427,7 @@ Wallet-P2P demuestra una **arquitectura de microservicios** funcional para trans
 
 La prueba de carga final (**68.766** peticiones, **100%** checks, **0%** server_errors documentados) y la prueba de caos (caída de **financial-service-1** con continuidad de la réplica 2 y **sin corrupción de datos**) sustentan el diseño ante concurrencia y fallo parcial de réplica.
 
-Las mejoras de la rama **`mejora-defensa-final`** — backup manual, frontend, diagramas y guía de VM — fortalecen la **operación y la defensa**, sin convertir el proyecto en un sistema de producción con alta disponibilidad total, backup automático ni orquestación Kubernetes.
+Las capacidades integradas en **`main`** (tag **`v1.1.0-final`**) — backup manual, frontend, diagramas y guía de VM — fortalecen la **operación y la defensa**, sin convertir el proyecto en un sistema de producción con alta disponibilidad total, backup automático ni orquestación en clúster.
 
 **Limitación central:** el sistema depende de que la **máquina host o la VM estén encendidas** y Docker en ejecución; apagar el entorno implica indisponibilidad hasta recuperación manual.
 
@@ -422,97 +437,77 @@ El proyecto cumple el objetivo académico de integrar **API Gateway, microservic
 
 ## 17. Anexos
 
-Insertar capturas o PDF de salidas en los espacios siguientes antes de la entrega impresa.
+Las capturas deben ser insertadas antes de exportar a PDF o adjuntadas como evidencia visual complementaria.
 
-### Infraestructura y API
+### 17.1 Evidencias obligatorias (mínimas)
 
 **[ESPACIO PARA CAPTURA: Docker compose ps]**
 
-_[Pegar imagen: `docker compose ps` con servicios healthy]_
+_[Pegar imagen: `docker compose ps` con servicios en estado healthy]_
 
 ---
 
 **[ESPACIO PARA CAPTURA: Health endpoint]**
 
-_[Pegar imagen o salida: `curl http://localhost/health` con `deadlock-safe-v2`]_
+_[Pegar imagen o salida: `curl http://localhost/health` con `status: ok` y `transfer_handler: deadlock-safe-v2`]_
 
 ---
 
-### Frontend y operaciones
-
 **[ESPACIO PARA CAPTURA: Frontend dashboard]**
 
-_[Pegar imagen: pantalla principal Wallet-P2P en http://localhost:5173]_
+_[Pegar imagen: pantalla principal Wallet-P2P (p. ej. http://localhost:5173)]_
 
 ---
 
 **[ESPACIO PARA CAPTURA: Consulta de saldo]**
 
-_[Pegar imagen: sección saldo con account_id, balance, cached]_
+_[Pegar imagen: consulta de saldo con `account_id`, `balance` y `cached` visibles]_
 
 ---
 
 **[ESPACIO PARA CAPTURA: Transferencia P2P]**
 
-_[Pegar imagen: transferencia exitosa o 409 controlado con JSON visible]_
+_[Pegar imagen: transferencia exitosa (200) o respuesta controlada 409/422 con cuerpo JSON visible]_
 
 ---
-
-### Backup e integridad
 
 **[ESPACIO PARA CAPTURA: Backup generado]**
 
-_[Pegar imagen: salida de `backup_db.ps1` o `ls backups/` con archivo `.sql`]_
+_[Pegar imagen: salida de `scripts/backup_db.ps1` o listado de `backups/` con archivo `.sql`]_
 
 ---
 
-**[ESPACIO PARA CAPTURA: Restore ejecutado]**
+**[ESPACIO PARA CAPTURA: Restore + SUM(balance)]**
 
-_[Pegar imagen: confirmación SI y mensaje de restore completado]_
-
----
-
-**[ESPACIO PARA CAPTURA: SUM(balance)]**
-
-_[Pegar imagen: `SELECT SUM(balance) FROM accounts;` → 1750.000000]_
+_[Pegar imagen(es): confirmación de restore (`restore_db.ps1`) y consulta `SELECT SUM(balance) FROM accounts;` con resultado **1750.000000**]_
 
 ---
 
-### Observabilidad, CI y cierre
+**[ESPACIO PARA CAPTURA: GitHub repo/tag final]**
+
+_[Pegar imagen: repositorio en GitHub con rama `main` y tag `v1.1.0-final` visibles]_
+
+---
+
+### 17.2 Evidencias opcionales (observabilidad)
+
+_Incluir solo si se desea ampliar la evidencia de monitoreo; no son obligatorias para la defensa mínima._
 
 **[ESPACIO PARA CAPTURA: Prometheus]**
 
-_[Pegar imagen: http://localhost:9090/targets UP]_
+_[Pegar imagen: http://localhost:9090 — targets en estado UP]_
 
 ---
 
 **[ESPACIO PARA CAPTURA: Grafana]**
 
-_[Pegar imagen: http://localhost:3000 login o dashboard]_
+_[Pegar imagen: http://localhost:3000 — login o dashboard con datasource]_
 
 ---
 
 **[ESPACIO PARA CAPTURA: RabbitMQ]**
 
-_[Pegar imagen: Management UI cola audit.queue / exchange transactions.approved]_
-
----
-
-**[ESPACIO PARA CAPTURA: GitHub Actions]**
-
-_[Pegar imagen: workflow CI en verde]_
-
----
-
-**[ESPACIO PARA CAPTURA: Repositorio GitHub]**
-
-_[Pegar imagen: rama mejora-defensa-final o main con commits relevantes]_
-
----
-
-**[ESPACIO PARA CAPTURA: Presentación final]**
-
-_[Pegar imagen: slide de cierre o equipo en defensa]_
+_[Pegar imagen: http://localhost:15672 — cola `audit.queue` o exchange `transactions.approved`]_
 
 ---
 
