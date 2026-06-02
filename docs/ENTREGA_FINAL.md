@@ -443,49 +443,57 @@ Las capturas deben ser insertadas antes de exportar a PDF o adjuntadas como evid
 
 **[ESPACIO PARA CAPTURA: Docker compose ps]**
 
-_[Pegar imagen: `docker compose ps` con servicios en estado healthy]_
+<img width="921" height="388" alt="image" src="https://github.com/user-attachments/assets/b56e99d3-1026-4444-8f5b-d142c6a4846e" />
+
 
 ---
 
 **[ESPACIO PARA CAPTURA: Health endpoint]**
 
-_[Pegar imagen o salida: `curl http://localhost/health` con `status: ok` y `transfer_handler: deadlock-safe-v2`]_
+<img width="921" height="225" alt="image" src="https://github.com/user-attachments/assets/3cb1988b-e723-47e7-89ca-0f987419b0c3" />
+
 
 ---
 
 **[ESPACIO PARA CAPTURA: Frontend dashboard]**
 
-_[Pegar imagen: pantalla principal Wallet-P2P (p. ej. http://localhost:5173)]_
+<img width="921" height="395" alt="image" src="https://github.com/user-attachments/assets/5a79520f-20ba-4e08-8702-c3533ba3a63a" />
+
 
 ---
 
 **[ESPACIO PARA CAPTURA: Consulta de saldo]**
 
-_[Pegar imagen: consulta de saldo con `account_id`, `balance` y `cached` visibles]_
+<img width="441" height="455" alt="image" src="https://github.com/user-attachments/assets/396bd6f6-8c79-49f2-9305-e70af3bfd63b" />
+
 
 ---
 
 **[ESPACIO PARA CAPTURA: Transferencia P2P]**
 
-_[Pegar imagen: transferencia exitosa (200) o respuesta controlada 409/422 con cuerpo JSON visible]_
+<img width="921" height="458" alt="image" src="https://github.com/user-attachments/assets/235e0cc2-85d4-40cd-adb9-2613ced0bff1" />
+
 
 ---
 
 **[ESPACIO PARA CAPTURA: Backup generado]**
 
-_[Pegar imagen: salida de `scripts/backup_db.ps1` o listado de `backups/` con archivo `.sql`]_
+<img width="921" height="524" alt="image" src="https://github.com/user-attachments/assets/f67f0b3c-1b87-49a9-9091-1fde23a20296" />
+
 
 ---
 
 **[ESPACIO PARA CAPTURA: Restore + SUM(balance)]**
 
-_[Pegar imagen(es): confirmación de restore (`restore_db.ps1`) y consulta `SELECT SUM(balance) FROM accounts;` con resultado **1750.000000**]_
+<img width="921" height="479" alt="image" src="https://github.com/user-attachments/assets/8bf32f68-ffa3-47fb-bbf6-96ccdfdda653" />
+
 
 ---
 
 **[ESPACIO PARA CAPTURA: GitHub repo/tag final]**
 
-_[Pegar imagen: repositorio en GitHub con rama `main` y tag `v1.1.0-final` visibles]_
+<img width="921" height="458" alt="image" src="https://github.com/user-attachments/assets/4f0fe0f9-c437-420d-8194-6d9a37dc07b9" />
+
 
 ---
 
@@ -495,19 +503,21 @@ _Incluir solo si se desea ampliar la evidencia de monitoreo; no son obligatorias
 
 **[ESPACIO PARA CAPTURA: Prometheus]**
 
-_[Pegar imagen: http://localhost:9090 — targets en estado UP]_
+<img width="921" height="479" alt="image" src="https://github.com/user-attachments/assets/8db7b565-4696-4fb1-b219-1a447405094b" />
+
 
 ---
 
 **[ESPACIO PARA CAPTURA: Grafana]**
 
-_[Pegar imagen: http://localhost:3000 — login o dashboard con datasource]_
+<img width="921" height="478" alt="image" src="https://github.com/user-attachments/assets/7c4df264-ed1c-46f4-89c7-b1ff2620579f" />
+
 
 ---
 
 **[ESPACIO PARA CAPTURA: RabbitMQ]**
 
-_[Pegar imagen: http://localhost:15672 — cola `audit.queue` o exchange `transactions.approved`]_
+<img width="921" height="376" alt="image" src="https://github.com/user-attachments/assets/5652ecee-a1f4-4180-8d90-8ddd1837ac7d" />
 
 ---
 
