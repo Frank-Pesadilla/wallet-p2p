@@ -1,0 +1,47 @@
+# =============================================================================
+# EJEMPLO NO VALIDADO — NO USAR EN PRODUCCION SIN PRUEBAS EN OCI
+# =============================================================================
+#
+# Este archivo NO reemplaza docker-compose.yml de la raiz del repositorio.
+# El despliegue documentado y validado localmente usa:
+#
+#   docker compose -f docker-compose.yml up -d
+#
+# desde la raiz de wallet-p2p, sin modificar el compose original.
+#
+# Proposito de este ejemplo:
+# - Recordar que los puertos 80, 3000, 9090 y 15672 deben estar abiertos
+#   en la Security List de Oracle Cloud y en el firewall de la VM.
+# - Mostrar como podria documentarse un override futuro (variables, limites).
+#
+# Para probar este ejemplo (solo despues de validarlo en tu VM):
+#   docker compose -f docker-compose.yml -f deployment/docker-compose.cloud.example.yml up -d
+#
+# Hasta entonces, tratarlo como referencia arquitectonica unicamente.
+# =============================================================================
+
+services:
+  nginx:
+    # El compose original ya publica 80:80. En OCI, abrir TCP 80 en ingress.
+    ports:
+      - "80:80"
+
+  prometheus:
+    ports:
+      - "9090:9090"
+
+  grafana:
+    ports:
+      - "3000:3000"
+
+  rabbitmq:
+    ports:
+      - "15672:15672"
+
+  # postgres, redis y servicios internos NO se publican al host en el compose original.
+  # No exponer 5432/6379/5672 a Internet en una demo universitaria.
+
+# Notas de despliegue (no son directivas de Docker):
+# - Una sola VM: si se apaga, el sistema no esta disponible.
+# - Sin Kubernetes, sin failover de DB, sin backup automatico.
+# - Backup manual: ver scripts/README_BACKUP.md y deployment/oracle-vm/comandos_vm.md
